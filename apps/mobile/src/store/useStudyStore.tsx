@@ -10,7 +10,7 @@ import type {
   StudyLog,
 } from '../types';
 import { defaultSrs, isDueForReview, scheduleSrs, type SrsRating } from '../engine/srs';
-import { DEFAULT_GITHUB_REPO } from '../config/appInfo';
+import { DEFAULT_API_BASE, DEFAULT_GITHUB_REPO } from '../config/appInfo';
 
 const STORAGE_PREFIX = 'suiti_v3_';
 const KEY_STATES = `${STORAGE_PREFIX}states`;
@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   fontSize: 'md',
   dailyGoal: 30,
-  apiBase: '', // empty = same-origin /api/v1 (or set to https://your-server.com in Android app)
+  apiBase: DEFAULT_API_BASE,
   githubRepo: DEFAULT_GITHUB_REPO,
   skippedVersion: '',
 };
@@ -104,10 +104,15 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [exams, setExams] = useState<ExamRecord[]>(() => readJson(KEY_EXAMS, []));
   const [logs, setLogs] = useState<Record<string, StudyLog>>(() => readJson(KEY_LOGS, {}));
   const [session, setSession] = useState<AuthSession | null>(() => readJson(KEY_SESSION, null));
-  const [settings, setSettings] = useState<AppSettings>(() => ({
-    ...DEFAULT_SETTINGS,
-    ...readJson<Partial<AppSettings>>(KEY_SETTINGS, {}),
-  }));
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const saved = readJson<Partial<AppSettings>>(KEY_SETTINGS, {});
+    return {
+      ...DEFAULT_SETTINGS,
+      ...saved,
+      apiBase: saved.apiBase || DEFAULT_API_BASE,
+      githubRepo: saved.githubRepo || DEFAULT_GITHUB_REPO,
+    };
+  });
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => ({
     state: 'idle',
     message: '',
@@ -287,7 +292,7 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const apiRequest = useCallback(
     async <T,>(path: string, { method = 'GET', body, token }: { method?: string; body?: unknown; token?: string } = {}): Promise<T> => {
-      const base = settings.apiBase.replace(/\/+$/, '');
+      const base = (settings.apiBase || DEFAULT_API_BASE).replace(/\/+$/, '');
       const url = `${base}${path}`;
       const res = await fetch(url, {
         method,
