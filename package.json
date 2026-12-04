@@ -1,0 +1,14 @@
+{
+  "name": "suiti-v3",
+  "private": true,
+  "version": "3.0.0",
+  "description": "随题 v3 — 人体解剖学与组织胚胎学刷题系统（13大系统分类 · Android 8+ · 全新云同步）",
+  "scripts": {
+    "migrate": "node scripts/migrate-assets.mjs",
+    "dev:server": "npm --prefix apps/server run dev",
+    "test:server": "npm --prefix apps/server test",
+    "dev:mobile": "npm --prefix apps/mobile run dev",
+    "build:mobile": "npm --prefix apps/mobile run build",
+    "android:sync": "npm --prefix apps/mobile run android:sync"
+  }
+}

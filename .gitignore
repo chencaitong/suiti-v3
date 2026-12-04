@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+apps/mobile/dist/
+apps/mobile/android/
+apps/android-shell/build/
+outputs/
+
+# Sensitive credentials, keystores & local databases
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.idsig
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+apps/server/data/
+.env
+.env.*
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

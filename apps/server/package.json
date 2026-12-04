@@ -1,0 +1,11 @@
+{
+  "name": "suiti-v3-server",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.mjs",
+    "start": "node src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

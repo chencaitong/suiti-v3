@@ -1,0 +1,271 @@
+{
+  "version": 3.1,
+  "total": 1177,
+  "categories": [
+    {
+      "id": "01-intro",
+      "code": "01",
+      "name": "绪论",
+      "shortName": "绪论",
+      "color": "#475569",
+      "desc": "解剖学方位术语与总论",
+      "count": 3,
+      "byType": {
+        "单选": 3
+      },
+      "subchapters": []
+    },
+    {
+      "id": "02-basic-tissue",
+      "code": "02",
+      "name": "基本组织",
+      "shortName": "基本组织",
+      "color": "#0d9488",
+      "desc": "上皮、结缔、肌与神经组织",
+      "count": 83,
+      "byType": {
+        "单选": 47,
+        "多选": 11,
+        "判断": 5,
+        "填空": 12,
+        "问答": 8
+      },
+      "subchapters": []
+    },
+    {
+      "id": "03-locomotor",
+      "code": "03",
+      "name": "运动系统",
+      "shortName": "运动系统",
+      "color": "#2563eb",
+      "desc": "骨学、关节学与肌学",
+      "count": 186,
+      "byType": {
+        "单选": 163,
+        "多选": 16,
+        "填空": 3,
+        "问答": 4
+      },
+      "subchapters": []
+    },
+    {
+      "id": "04-digestive",
+      "code": "04",
+      "name": "消化系统",
+      "shortName": "消化系统",
+      "color": "#d97706",
+      "desc": "消化管与消化腺",
+      "count": 141,
+      "byType": {
+        "单选": 102,
+        "多选": 26,
+        "填空": 3,
+        "问答": 10
+      },
+      "subchapters": []
+    },
+    {
+      "id": "06-respiratory",
+      "code": "06",
+      "name": "呼吸系统",
+      "shortName": "呼吸系统",
+      "color": "#0284c7",
+      "desc": "呼吸道与肺",
+      "count": 112,
+      "byType": {
+        "单选": 89,
+        "多选": 10,
+        "填空": 4,
+        "问答": 9
+      },
+      "subchapters": []
+    },
+    {
+      "id": "07-urinary",
+      "code": "07",
+      "name": "泌尿系统",
+      "shortName": "泌尿系统",
+      "color": "#0891b2",
+      "desc": "肾、输尿管、膀胱与尿道",
+      "count": 84,
+      "byType": {
+        "单选": 47,
+        "多选": 17,
+        "填空": 6,
+        "问答": 14
+      },
+      "subchapters": []
+    },
+    {
+      "id": "08-male-repro",
+      "code": "08",
+      "name": "男性生殖系统",
+      "shortName": "男性生殖",
+      "color": "#4f46e5",
+      "desc": "内生殖器与外生殖器",
+      "count": 62,
+      "byType": {
+        "单选": 36,
+        "多选": 12,
+        "填空": 6,
+        "问答": 8
+      },
+      "subchapters": []
+    },
+    {
+      "id": "09-female-repro",
+      "code": "09",
+      "name": "女性生殖系统",
+      "shortName": "女性生殖",
+      "color": "#db2777",
+      "desc": "卵巢、输卵管、子宫与阴道",
+      "count": 61,
+      "byType": {
+        "单选": 33,
+        "多选": 18,
+        "填空": 3,
+        "问答": 7
+      },
+      "subchapters": []
+    },
+    {
+      "id": "10-peritoneum",
+      "code": "10",
+      "name": "腹膜",
+      "shortName": "腹膜",
+      "color": "#65a30d",
+      "desc": "腹膜腔、网膜与系膜",
+      "count": 27,
+      "byType": {
+        "单选": 20,
+        "多选": 3,
+        "填空": 2,
+        "问答": 2
+      },
+      "subchapters": []
+    },
+    {
+      "id": "12-cardiovascular",
+      "code": "12",
+      "name": "心血管系统",
+      "shortName": "心血管",
+      "color": "#dc2626",
+      "desc": "心、动脉、毛细血管与静脉",
+      "count": 120,
+      "byType": {
+        "单选": 73,
+        "多选": 22,
+        "填空": 10,
+        "问答": 15
+      },
+      "subchapters": []
+    },
+    {
+      "id": "13-lymphatic",
+      "code": "13",
+      "name": "淋巴系统",
+      "shortName": "淋巴系统",
+      "color": "#059669",
+      "desc": "淋巴管道、淋巴结与脾",
+      "count": 24,
+      "byType": {
+        "单选": 15,
+        "多选": 6,
+        "填空": 2,
+        "问答": 1
+      },
+      "subchapters": []
+    },
+    {
+      "id": "14-nervous",
+      "code": "14",
+      "name": "神经系统",
+      "shortName": "神经系统",
+      "color": "#7c3aed",
+      "desc": "概述、中枢、周围与传导通路",
+      "count": 164,
+      "byType": {
+        "单选": 106,
+        "多选": 28,
+        "填空": 14,
+        "问答": 16
+      },
+      "subchapters": [
+        {
+          "name": "中枢神经系统",
+          "count": 73
+        },
+        {
+          "name": "周围神经系统",
+          "count": 54
+        },
+        {
+          "name": "神经系统传导通路",
+          "count": 25
+        },
+        {
+          "name": "神经系统概述",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "15-endocrine",
+      "code": "15",
+      "name": "内分泌系统",
+      "shortName": "内分泌",
+      "color": "#ea580c",
+      "desc": "垂体、甲状腺、肾上腺等",
+      "count": 41,
+      "byType": {
+        "单选": 30,
+        "多选": 6,
+        "填空": 3,
+        "问答": 2
+      },
+      "subchapters": []
+    },
+    {
+      "id": "16-sensory",
+      "code": "16",
+      "name": "感觉器官",
+      "shortName": "感觉器官",
+      "color": "#9333ea",
+      "desc": "视器与前庭蜗器",
+      "count": 69,
+      "byType": {
+        "单选": 52,
+        "多选": 6,
+        "填空": 5,
+        "问答": 6
+      },
+      "subchapters": [
+        {
+          "name": "前庭蜗器",
+          "count": 25
+        },
+        {
+          "name": "视器",
+          "count": 44
+        }
+      ]
+    }
+  ],
+  "banks": [
+    {
+      "id": "1",
+      "name": "基本组织与消化",
+      "count": 190
+    },
+    {
+      "id": "2",
+      "name": "运动系统",
+      "count": 187
+    },
+    {
+      "id": "3",
+      "name": "新增章节练习",
+      "count": 800
+    }
+  ]
+}
