@@ -84,7 +84,14 @@ interface StudyContextValue {
   addExamRecord: (record: ExamRecord) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   login: (username: string, password: string) => Promise<void>;
-  register: (username: string, password: string, displayName: string) => Promise<void>;
+  register: (
+    username: string,
+    password: string,
+    displayName: string,
+    captchaId: string,
+    captchaCode: string
+  ) => Promise<void>;
+  fetchCaptcha: () => Promise<{ captchaId: string; svg: string; expiresIn: number }>;
   logout: () => Promise<void>;
   syncNow: () => Promise<void>;
   exportBackup: () => string;
@@ -389,11 +396,30 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [apiRequest, syncWithToken]
   );
 
+  const fetchCaptcha = useCallback(async () => {
+    return apiRequest<{ captchaId: string; svg: string; expiresIn: number }>('/api/v1/auth/captcha', {
+      method: 'GET',
+    });
+  }, [apiRequest]);
+
   const register = useCallback(
-    async (username: string, password: string, displayName: string) => {
+    async (
+      username: string,
+      password: string,
+      displayName: string,
+      captchaId: string,
+      captchaCode: string
+    ) => {
       const data = await apiRequest<AuthSession>('/api/v1/auth/register', {
         method: 'POST',
-        body: { username, password, displayName, deviceName: navigator.userAgent.slice(0, 60) },
+        body: {
+          username,
+          password,
+          displayName,
+          captchaId,
+          captchaCode,
+          deviceName: navigator.userAgent.slice(0, 60),
+        },
       });
       setSession(data);
       await syncWithToken(data.token);
@@ -508,6 +534,7 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     updateSettings,
     login,
     register,
+    fetchCaptcha,
     logout,
     syncNow,
     exportBackup,

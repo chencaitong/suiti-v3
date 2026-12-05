@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { BarChart3, BookMarked, Compass, Moon, Search, Sun } from 'lucide-react';
+import { BarChart3, BookMarked, Compass, LogIn, Moon, Search, Sun } from 'lucide-react';
 import type { StudySessionConfig } from './types';
 import { StudyProvider, useStudyStore } from './store/useStudyStore';
 import { HomePage } from './pages/HomePage';
@@ -10,6 +10,7 @@ import { ReviewHubPage } from './pages/ReviewHubPage';
 import { StatsProfilePage } from './pages/StatsProfilePage';
 import { StudySessionPage } from './pages/StudySessionPage';
 import { ExamPage } from './pages/ExamPage';
+import { LoginPage } from './pages/LoginPage';
 import { UpdateModal } from './components/UpdateModal';
 import { checkGithubUpdate, type UpdateCheckResult } from './engine/updater';
 import { DEFAULT_GITHUB_REPO } from './config/appInfo';
@@ -17,11 +18,21 @@ import { DEFAULT_GITHUB_REPO } from './config/appInfo';
 type TabId = 'home' | 'search' | 'review' | 'stats';
 
 const Shell: React.FC = () => {
-  const { loading, loadError, settings, updateSettings, dueKeys } = useStudyStore();
+  const { loading, loadError, session, settings, updateSettings, dueKeys } = useStudyStore();
   const [tab, setTab] = useState<TabId>('home');
   const [activeSession, setActiveSession] = useState<StudySessionConfig | null>(null);
   const [examCategory, setExamCategory] = useState<string | null | undefined>(undefined);
   const [availableUpdate, setAvailableUpdate] = useState<UpdateCheckResult | null>(null);
+  const [showAuthScreen, setShowAuthScreen] = useState<boolean>(() => {
+    try {
+      const hasSession = Boolean(localStorage.getItem('suiti_v3_session') && localStorage.getItem('suiti_v3_session') !== 'null');
+      const skipped = localStorage.getItem('suiti_v3_guest_skipped') === '1';
+      return !hasSession && !skipped;
+    } catch {
+      return false;
+    }
+  });
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
 
   // Auto-check GitHub Releases on every app launch
   useEffect(() => {
@@ -78,6 +89,32 @@ const Shell: React.FC = () => {
     );
   }
 
+  if (showAuthScreen && !session) {
+    return (
+      <>
+        <LoginPage
+          initialMode={authInitialMode}
+          onSuccess={() => setShowAuthScreen(false)}
+          onSkipOffline={() => {
+            try {
+              localStorage.setItem('suiti_v3_guest_skipped', '1');
+            } catch {
+              // ignore
+            }
+            setShowAuthScreen(false);
+          }}
+        />
+        {availableUpdate && (
+          <UpdateModal
+            update={availableUpdate}
+            onClose={() => setAvailableUpdate(null)}
+            onSkipVersion={(v) => updateSettings({ skippedVersion: v })}
+          />
+        )}
+      </>
+    );
+  }
+
   const inOverlay = activeSession !== null || examCategory !== undefined;
 
   return (
@@ -91,13 +128,26 @@ const Shell: React.FC = () => {
               <div className="brand-sub">人体解剖学与组织胚胎学 · 14 章节</div>
             </div>
           </div>
-          <button
-            className="btn-icon"
-            onClick={() => updateSettings({ theme: settings.theme === 'light' ? 'dark' : 'light' })}
-            title="切换深浅色主题"
-          >
-            {settings.theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
+          <div className="row" style={{ gap: 8 }}>
+            {!session && (
+              <button
+                className="btn btn-soft btn-sm"
+                onClick={() => {
+                  setAuthInitialMode('login');
+                  setShowAuthScreen(true);
+                }}
+              >
+                <LogIn size={14} /> 登录
+              </button>
+            )}
+            <button
+              className="btn-icon"
+              onClick={() => updateSettings({ theme: settings.theme === 'light' ? 'dark' : 'light' })}
+              title="切换深浅色主题"
+            >
+              {settings.theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -119,7 +169,12 @@ const Shell: React.FC = () => {
         ) : tab === 'review' ? (
           <ReviewHubPage onStartSession={(cfg) => setActiveSession(cfg)} />
         ) : (
-          <StatsProfilePage />
+          <StatsProfilePage
+            onOpenAuth={(mode) => {
+              setAuthInitialMode(mode);
+              setShowAuthScreen(true);
+            }}
+          />
         )}
       </main>
 

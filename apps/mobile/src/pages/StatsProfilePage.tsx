@@ -1,11 +1,15 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Cloud, Download, LogOut, Moon, RefreshCw, Sparkles, Sun, Upload, User } from 'lucide-react';
+import { Cloud, Download, LogIn, LogOut, Moon, RefreshCw, Sparkles, Sun, Upload, User, UserPlus } from 'lucide-react';
 import { useStudyStore } from '../store/useStudyStore';
 import { APP_VERSION, DEFAULT_GITHUB_REPO } from '../config/appInfo';
 import { checkGithubUpdate, type UpdateCheckResult } from '../engine/updater';
 import { UpdateModal } from '../components/UpdateModal';
 
-export const StatsProfilePage: React.FC = () => {
+interface Props {
+  onOpenAuth?: (mode: 'login' | 'register') => void;
+}
+
+export const StatsProfilePage: React.FC<Props> = ({ onOpenAuth }) => {
   const {
     manifest,
     questions,
@@ -16,20 +20,13 @@ export const StatsProfilePage: React.FC = () => {
     settings,
     syncStatus,
     updateSettings,
-    login,
-    register,
     logout,
     syncNow,
     exportBackup,
     importBackup,
   } = useStudyStore();
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
   const [authMsg, setAuthMsg] = useState('');
-  const [busy, setBusy] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateMsg, setUpdateMsg] = useState('');
   const [updateModal, setUpdateModal] = useState<UpdateCheckResult | null>(null);
@@ -88,26 +85,6 @@ export const StatsProfilePage: React.FC = () => {
       return { ...cat, practiced, attempts, wrong, accuracy };
     });
   }, [manifest, questions, states]);
-
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthMsg('');
-    setBusy(true);
-    try {
-      if (authMode === 'login') {
-        await login(username, password);
-        setAuthMsg('登录并同步成功');
-      } else {
-        await register(username, password, displayName || username);
-        setAuthMsg('注册并同步成功');
-      }
-      setPassword('');
-    } catch (err) {
-      setAuthMsg(err instanceof Error ? err.message : '操作失败');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleDownloadBackup = () => {
     const json = exportBackup();
@@ -190,50 +167,27 @@ export const StatsProfilePage: React.FC = () => {
             )}
           </div>
         ) : (
-          <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div className="row">
+          <div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
+              登录后可将您的刷题进度、错题本、艾宾浩斯复习排期、收藏与个人笔记自动同步至云端。
+            </div>
+            <div className="row wrap">
               <button
-                type="button"
-                className={`filter-pill ${authMode === 'login' ? 'active' : ''}`}
-                onClick={() => setAuthMode('login')}
+                className="btn btn-primary"
+                style={{ flex: 1 }}
+                onClick={() => onOpenAuth?.('login')}
               >
-                账号登录
+                <LogIn size={16} /> 账号登录
               </button>
               <button
-                type="button"
-                className={`filter-pill ${authMode === 'register' ? 'active' : ''}`}
-                onClick={() => setAuthMode('register')}
+                className="btn btn-soft"
+                style={{ flex: 1 }}
+                onClick={() => onOpenAuth?.('register')}
               >
-                新用户注册
+                <UserPlus size={16} /> 新用户注册
               </button>
             </div>
-            <input
-              className="input"
-              placeholder="用户名（3-32位中英文/数字）"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-            {authMode === 'register' && (
-              <input
-                className="input"
-                placeholder="昵称（选填）"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-              />
-            )}
-            <input
-              className="input"
-              type="password"
-              placeholder="密码（至少 6 位）"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? '处理中...' : authMode === 'login' ? '登录并同步' : '注册并开启云同步'}
-            </button>
-          </form>
+          </div>
         )}
 
         {authMsg && (

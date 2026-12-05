@@ -22,6 +22,8 @@ ALLOWED_ORIGINS = [
 
 MAX_BODY_BYTES = 2 * 1024 * 1024
 SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
+CAPTCHA_TTL_MS = 5 * 60 * 1000
+CAPTCHA_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 VALID_QKEY = re.compile(r"^[123]:\d{1,4}$")
 VALID_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 VALID_USERNAME = re.compile(r"^[a-zA-Z0-9_\u4e00-\u9fa5.-]{3,32}$")
@@ -29,6 +31,77 @@ VALID_USERNAME = re.compile(r"^[a-zA-Z0-9_\u4e00-\u9fa5.-]{3,32}$")
 DB_LOCK = threading.Lock()
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS = {}
+CAPTCHA_LOCK = threading.Lock()
+CAPTCHA_STORE = {}
+
+
+def generate_captcha():
+    now = now_ms()
+    code = "".join(secrets.choice(CAPTCHA_ALPHABET) for _ in range(4))
+    cid = secrets.token_hex(12)
+    with CAPTCHA_LOCK:
+        # Prune expired entries
+        expired = [k for k, v in CAPTCHA_STORE.items() if v["exp"] < now]
+        for k in expired:
+            CAPTCHA_STORE.pop(k, None)
+        if len(CAPTCHA_STORE) > 5000:
+            CAPTCHA_STORE.clear()
+        CAPTCHA_STORE[cid] = {"code": code, "exp": now + CAPTCHA_TTL_MS}
+
+    # Build anti-OCR SVG with rotation, jitter, curves and noise dots
+    colors = ["#0f766e", "#115e59", "#0369a1", "#334155", "#047857"]
+    lines = []
+    for _ in range(4):
+        x1 = secrets.randbelow(25)
+        y1 = 6 + secrets.randbelow(32)
+        cx = 30 + secrets.randbelow(60)
+        cy = 4 + secrets.randbelow(36)
+        x2 = 95 + secrets.randbelow(25)
+        y2 = 6 + secrets.randbelow(32)
+        c = secrets.choice(colors)
+        lines.append(
+            f'<path d="M{x1} {y1} Q{cx} {cy} {x2} {y2}" stroke="{c}" stroke-opacity="0.35" stroke-width="1.4" fill="none"/>'
+        )
+    dots = []
+    for _ in range(18):
+        dx = 4 + secrets.randbelow(112)
+        dy = 4 + secrets.randbelow(36)
+        r = 1 + (secrets.randbelow(10) / 10.0)
+        c = secrets.choice(colors)
+        dots.append(f'<circle cx="{dx}" cy="{dy}" r="{r:.1f}" fill="{c}" fill-opacity="0.35"/>')
+    chars = []
+    for idx, ch in enumerate(code):
+        x = 16 + idx * 24 + secrets.randbelow(5)
+        y = 28 + secrets.randbelow(7)
+        rot = secrets.randbelow(33) - 16
+        c = secrets.choice(colors)
+        chars.append(
+            f'<text x="{x}" y="{y}" fill="{c}" font-family="monospace,sans-serif" font-size="23" font-weight="800" transform="rotate({rot} {x} {y})">{ch}</text>'
+        )
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" width="120" height="44">'
+        '<rect width="120" height="44" rx="8" fill="#e6f4f1"/>'
+        + "".join(lines)
+        + "".join(dots)
+        + "".join(chars)
+        + "</svg>"
+    )
+    return {"captchaId": cid, "svg": svg, "expiresIn": 300}
+
+
+def verify_and_consume_captcha(captcha_id, captcha_code):
+    if not captcha_id or not captcha_code:
+        return False, "请输入图形验证码"
+    now = now_ms()
+    with CAPTCHA_LOCK:
+        entry = CAPTCHA_STORE.pop(str(captcha_id).strip(), None)
+    if not entry:
+        return False, "验证码已失效，请点击图片刷新"
+    if entry["exp"] < now:
+        return False, "验证码已过期，请点击图片刷新"
+    if str(captcha_code).strip().upper() != entry["code"]:
+        return False, "图形验证码不正确，请重新输入"
+    return True, None
 
 
 def now_ms():
@@ -479,12 +552,22 @@ class SuitiHandler(BaseHTTPRequestHandler):
         client_ip = self.headers.get("X-Real-IP") or self.client_address[0]
         try:
             if method == "GET" and path == "/api/v1/health":
-                return self._send_json(200, {"ok": True, "version": "3.2.1", "time": now_ms()})
+                return self._send_json(200, {"ok": True, "version": "3.3.0", "time": now_ms()})
+
+            if method == "GET" and path == "/api/v1/auth/captcha":
+                if not check_rate_limit(f"cap:{client_ip}", max_hits=60, window_ms=60000):
+                    return self._send_json(429, {"error": "获取验证码过于频繁，请稍后再试"})
+                return self._send_json(200, generate_captcha())
 
             if method == "POST" and path == "/api/v1/auth/register":
                 if not check_rate_limit(f"reg:{client_ip}"):
                     return self._send_json(429, {"error": "操作过于频繁，请稍后再试"})
                 body = self._read_json()
+                cap_ok, cap_err = verify_and_consume_captcha(
+                    body.get("captchaId"), body.get("captchaCode")
+                )
+                if not cap_ok:
+                    return self._send_json(400, {"error": cap_err})
                 username = str(body.get("username") or "").strip()
                 password = body.get("password")
                 if not VALID_USERNAME.match(username):
